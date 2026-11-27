@@ -40,7 +40,10 @@ def make_board(size, difficulty):
             break
     return board
 
+def minesweeper(board_true):
+
 while True:
     size = get_size()
     difficulty = get_difficulty()
     board_true = make_board(size, difficulty)
+    minesweeper(board_true)
