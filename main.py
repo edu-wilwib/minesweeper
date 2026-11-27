@@ -19,3 +19,10 @@ def get_difficulty():
             break
     return difficulty
 
+def make_board():
+    pass
+
+while True:
+    size = get_size()
+    difficulty = get_difficulty()
+    board = make_board()
