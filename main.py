@@ -62,8 +62,33 @@ def get_adjacent(c, s):
             adjacent.append(i)
     return adjacent
 
+def feedback(guess, board_true, board_shown):
+    print(guess)
+    print(board_true[guess])
+
 def minesweeper(board_true):
-    pass
+    board_shown = board_true.copy()
+    previous_guesses = []
+    while True:
+        print(''.join(board_shown))
+        while True:
+            guess = input("Skriv koordinaterna för din gissning (från övre vänstra hörnet): ")
+            guess = guess.split()
+            if len(guess) != 2:
+                continue
+            try:
+                guess[0] = int(guess[0])
+                guess[1] = int(guess[1])
+            except ValueError:
+                continue
+            try:
+                guess = get_coord(guess, size)
+            except (ValueError, TypeError):
+                continue
+            if board_true[guess] == "\n" or guess in previous_guesses:
+                continue
+            previous_guesses.append(guess)
+            feedback(guess, board_true, board_shown)
 
 while True:
     size = get_size()
