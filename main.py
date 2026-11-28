@@ -40,6 +40,18 @@ def make_board(size, difficulty):
             break
     return board
 
+def get_coord(old, size):
+    if not isinstance(old, list):
+        raise TypeError("Cartesian coordinates are not a list.")
+    elif (
+        len(old) != 2 or not isinstance(old[0],int) or not isinstance(old[1],int)
+        or isinstance(old[0],bool) or isinstance(old[1],bool)):
+        raise TypeError("Cartesian coordinates are not two integers.")
+    elif old[0] > size or old[1] > size or old[0] < 1 or old[1] < 1:
+        raise ValueError("Coordinates are outside the board.")
+    new = (old[1]-1)*(size+1)+old[0]-1
+    return new
+
 def get_adjacent(c, s):
     adjacent = []
     for i in [c-s-2, c-s-1, c-s, c-1, c+1, c+s, c+s+1, c+s+2]:
