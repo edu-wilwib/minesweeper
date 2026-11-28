@@ -8,6 +8,8 @@ def get_size():
             size = int(size)
         except ValueError:
             continue
+        if size < 1:
+            continue
         break
     return size
 
@@ -31,7 +33,7 @@ def make_board(size, difficulty):
             board.append(" ")
     mines_planted = 0
     while True:
-        if mines_planted <= math.floor(size**2*(difficulty/100)):
+        if mines_planted < math.floor(size**2*(difficulty/100)):
             mine = random.randint(0, size**2+size-1)
             if board[mine] == " ":
                 board[mine] = "¤"
@@ -56,6 +58,7 @@ def get_adjacent(c, s):
     adjacent = []
     for i in [c-s-2, c-s-1, c-s, c-1, c+1, c+s, c+s+1, c+s+2]:
         if not i == "\n":
+        if i < len(board) and board[i] != "\n":
             adjacent.append(i)
     return adjacent
 
