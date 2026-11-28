@@ -57,7 +57,6 @@ def get_coord(old, size):
 def get_adjacent(c, s):
     adjacent = []
     for i in [c-s-2, c-s-1, c-s, c-1, c+1, c+s, c+s+1, c+s+2]:
-        if not i == "\n":
         if i < len(board) and board[i] != "\n":
             adjacent.append(i)
     return adjacent
