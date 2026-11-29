@@ -103,7 +103,7 @@ def minesweeper(board_true, size):
             if board_true[guess] == NEWLINE or guess in previous_guesses:
                 continue
             previous_guesses.append(guess)
-            feedback(guess, board_true, board_shown)
+            board_shown = feedback(guess, board_true, board_shown)
             break
 
 while True:
