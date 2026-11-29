@@ -121,7 +121,13 @@ def minesweeper(board_true, size):
         if board_shown == "loss":
             game_over("loss", board_true, guess)
             break
-        if board_shown == board_true:
+        won = True
+        for i in range(len(board_true)):
+            if not board_true[i] == MINE:
+                if not board_true[i] == board_shown[i]:
+                    won = False
+                    break
+        if won:
             game_over("win", board_true)
             break
         print(''.join(board_shown))
