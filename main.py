@@ -20,7 +20,7 @@ def get_size():
             size = int(size)
         except ValueError:
             continue
-        if size < 1:
+        if size < 1 or size >= 1000:
             continue
         break
     return size
@@ -100,13 +100,29 @@ def feedback(guess, board_true, board_shown, size):
         board_shown[guess] = board_true[guess]
     return board_shown
 
-def game_over(outcome, board_true, guess=None):
+def print_board(board, size):
+    width = len(str(size))
+    header = " "*(width+1)+''.join(f"{col:>{width}} " for col in range(1,size+1))
+    print(header)
+    row = 1
+    output = [f"{row:>{width}} "]
+    for i in board:
+        if i == NEWLINE:
+            output.append(NEWLINE)
+            row+=1
+            if row <= size:
+                output.append(f"{row:>{width}} ")
+        else:
+            output.append(f"{' '*(width - 1)}{i} ")
+    print(''.join(output), end='')
+
+def game_over(outcome, board_true, size, guess=None):
     if outcome == "win":
-        print(''.join(board_true))
+        print_board(board_true, size)
         print("Du vann!")
     else:
         board_true[guess] = EXPLOSION
-        print(''.join(board_true))
+        print_board(board_true, size)
         print("Du förlorade!")
 
 def minesweeper(board_true, size):
@@ -119,7 +135,7 @@ def minesweeper(board_true, size):
             board_shown.append(HIDDEN)
     while True:
         if board_shown == "loss":
-            game_over("loss", board_true, guess)
+            game_over("loss", board_true, size, guess)
             break
         won = True
         for i in range(len(board_true)):
@@ -128,9 +144,9 @@ def minesweeper(board_true, size):
                     won = False
                     break
         if won:
-            game_over("win", board_true)
+            game_over("win", board_true, size)
             break
-        print(''.join(board_shown))
+        print_board(board_shown, size)
         while True:
             guess = input('Skriv koordinaterna för din gissning (från övre vänstra hörnet) samt "f" för flagga: ')
             guess = guess.split()
