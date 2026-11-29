@@ -3,10 +3,13 @@ import math
 
 RED = "\033[31m"
 GREEN = "\033[32m"
+BOLD = "\033[1m"
 RESET = "\033[0m"
 
 MINE = f"{RED}¤{RESET}"
+EXPLOSION = f"{BOLD}{RED}✹{RESET}"
 FLAG = f"{GREEN}⚑{RESET}"
+HIDDEN = "#"
 NEWLINE = "\n"
 BLANK = " "
 
@@ -80,18 +83,55 @@ def get_coord(old, size):
     new = (old[1]-1)*(size+1)+old[0]-1
     return new
 
-def feedback(guess, board_true, board_shown):
-    print(guess)
-    print(board_true[guess])
+def feedback(guess, board_true, board_shown, size):
+    if board_true[guess] == MINE:
+        return "loss"
+    elif board_true[guess] == BLANK:
+        to_check = [guess]
+        board_shown[guess] = board_true[guess]
+        while len(to_check) > 0:
+            current = to_check.pop(0)
+            for adjacent in get_adjacent(current, size, board_true):
+                if board_shown[adjacent] == HIDDEN:
+                    board_shown[adjacent] = board_true[adjacent]
+                    if board_true[adjacent] == BLANK:
+                        to_check.append(adjacent)
+    else:
+        board_shown[guess] = board_true[guess]
+    return board_shown
+
+def game_over(outcome, board_true, guess=None):
+    if outcome == "win":
+        print(''.join(board_true))
+        print("Du vann!")
+    else:
+        board_true[guess] = EXPLOSION
+        print(''.join(board_true))
+        print("Du förlorade!")
 
 def minesweeper(board_true, size):
-    board_shown = board_true.copy()
     previous_guesses = []
+    board_shown = []
+    for i in board_true:
+        if i == NEWLINE:
+            board_shown.append(i)
+        else:
+            board_shown.append(HIDDEN)
     while True:
+        if board_shown == "loss":
+            game_over("loss", board_true, guess)
+            break
+        if board_shown == board_true:
+            game_over("win", board_true)
+            break
         print(''.join(board_shown))
         while True:
-            guess = input("Skriv koordinaterna för din gissning (från övre vänstra hörnet): ")
+            guess = input('Skriv koordinaterna för din gissning (från övre vänstra hörnet) samt "f" för flagga: ')
             guess = guess.split()
+            if len(guess) == 3 and guess.pop(2).lower() == "f":
+                flag = True
+            else:
+                flag = False
             if len(guess) != 2:
                 continue
             try:
@@ -103,10 +143,21 @@ def minesweeper(board_true, size):
                 guess = get_coord(guess, size)
             except (ValueError, TypeError):
                 continue
-            if board_true[guess] == NEWLINE or guess in previous_guesses:
+            if board_true[guess] == NEWLINE:
                 continue
+            if guess in previous_guesses:
+                if flag and board_shown[guess] == FLAG:
+                    board_shown[guess] = HIDDEN
+                    previous_guesses.remove(guess)
+                    break
+                else:
+                    continue
+            if flag:
+                board_shown[guess] = FLAG
+                previous_guesses.append(guess)
+                break
             previous_guesses.append(guess)
-            board_shown = feedback(guess, board_true, board_shown)
+            board_shown = feedback(guess, board_true, board_shown, size)
             break
 
 while True:
@@ -114,3 +165,10 @@ while True:
     difficulty = get_difficulty()
     board_true = make_board(size, difficulty)
     minesweeper(board_true, size)
+    while True:
+        igen = input("Vill du spela igen? (j/n) ")
+        if igen.lower() == "j" or igen.lower() == "n":
+            break
+    if igen.lower() == "n":
+        break
+print("Programmet avslutades normalt.")
