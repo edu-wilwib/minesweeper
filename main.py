@@ -8,7 +8,7 @@ RESET = "\033[0m"
 
 MINE = f"{RED}¤{RESET}"
 EXPLOSION = f"{BOLD}{RED}@{RESET}"
-FLAG = f"{GREEN}P{RESET}"
+FLAG = f"{BOLD}{GREEN}P{RESET}"
 HIDDEN = "#"
 NEWLINE = "\n"
 BLANK = " "
