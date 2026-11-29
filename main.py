@@ -62,7 +62,10 @@ def make_board(size, difficulty):
             for j in get_adjacent(i, size, board):
                 if board[j] == MINE:
                     number += 1
-            board[i] = str(number)
+            if number == 0:
+                board[i] = BLANK
+            else:
+                board[i] = str(number)
     return board
 
 def get_coord(old, size):
