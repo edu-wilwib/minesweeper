@@ -155,8 +155,9 @@ def minesweeper(size):
         while True:
             guess = input('Skriv koordinaterna för din gissning (från övre vänstra hörnet) samt "f" för flagga: ')
             guess = guess.split()
-            if len(guess) == 3 and guess.pop(2).lower() == "f":
+            if len(guess) == 3 and (guess[2].lower() == "f" or guess[2].lower() == "p"):
                 flag = True
+                guess.pop(2)
             else:
                 flag = False
             if len(guess) != 2:
