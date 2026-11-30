@@ -43,32 +43,35 @@ def get_adjacent(c, s, board_true):
             adjacent.append(i)
     return adjacent
 
-def make_board(size, difficulty):
-    board = []
-    for i in range(size**2+size):
-        if (i+1)%(size+1) == 0:
-            board.append(NEWLINE)
-        else:
-            board.append(BLANK)
-    mines_planted = 0
+def make_board(size, difficulty, guess):
     while True:
-        if mines_planted < math.floor(size**2*(difficulty/100)):
-            mine = random.randint(0, size**2+size-1)
-            if board[mine] == BLANK:
-                board[mine] = MINE
-                mines_planted += 1
-        else:
-            break
-    for i in range(len(board)):
-        if not board[i] == NEWLINE and not board[i] == MINE:
-            number = 0
-            for j in get_adjacent(i, size, board):
-                if board[j] == MINE:
-                    number += 1
-            if number == 0:
-                board[i] = BLANK
+        board = []
+        for i in range(size**2+size):
+            if (i+1)%(size+1) == 0:
+                board.append(NEWLINE)
             else:
-                board[i] = str(number)
+                board.append(BLANK)
+        mines_planted = 0
+        while True:
+            if mines_planted < math.floor(size**2*(difficulty/100)):
+                mine = random.randint(0, size**2+size-1)
+                if board[mine] == BLANK:
+                    board[mine] = MINE
+                    mines_planted += 1
+            else:
+                break
+        for i in range(len(board)):
+            if not board[i] == NEWLINE and not board[i] == MINE:
+                number = 0
+                for j in get_adjacent(i, size, board):
+                    if board[j] == MINE:
+                        number += 1
+                if number == 0:
+                    board[i] = BLANK
+                else:
+                    board[i] = str(number)
+        if board[guess] == BLANK:
+            break
     return board
 
 def get_coord(old, size):
@@ -125,27 +128,29 @@ def game_over(outcome, board_true, size, guess=None):
         print_board(board_true, size)
         print("Du förlorade!")
 
-def minesweeper(board_true, size):
+def minesweeper(size):
+    first_guess = True
     previous_guesses = []
     board_shown = []
-    for i in board_true:
-        if i == NEWLINE:
-            board_shown.append(i)
+    for i in range(size**2+size):
+        if (i+1)%(size+1) == 0:
+            board_shown.append(NEWLINE)
         else:
             board_shown.append(HIDDEN)
     while True:
-        if board_shown == "loss":
-            game_over("loss", board_true, size, guess)
-            break
-        won = True
-        for i in range(len(board_true)):
-            if not board_true[i] == MINE:
-                if not board_true[i] == board_shown[i]:
-                    won = False
-                    break
-        if won:
-            game_over("win", board_true, size)
-            break
+        if not first_guess:
+            if board_shown == "loss":
+                game_over("loss", board_true, size, guess)
+                break
+            won = True
+            for i in range(len(board_true)):
+                if not board_true[i] == MINE:
+                    if not board_true[i] == board_shown[i]:
+                        won = False
+                        break
+            if won:
+                game_over("win", board_true, size)
+                break
         print_board(board_shown, size)
         while True:
             guess = input('Skriv koordinaterna för din gissning (från övre vänstra hörnet) samt "f" för flagga: ')
@@ -165,7 +170,7 @@ def minesweeper(board_true, size):
                 guess = get_coord(guess, size)
             except (ValueError, TypeError):
                 continue
-            if board_true[guess] == NEWLINE:
+            if (guess+1)%(size+1) == 0:
                 continue
             if guess in previous_guesses:
                 if flag and board_shown[guess] == FLAG:
@@ -179,14 +184,16 @@ def minesweeper(board_true, size):
                 previous_guesses.append(guess)
                 break
             previous_guesses.append(guess)
+            if first_guess:
+                board_true = make_board(size, difficulty, guess)
             board_shown = feedback(guess, board_true, board_shown, size)
+            first_guess = False
             break
 
 while True:
     size = get_size()
     difficulty = get_difficulty()
-    board_true = make_board(size, difficulty)
-    minesweeper(board_true, size)
+    minesweeper(size)
     while True:
         igen = input("Vill du spela igen? (j/n) ")
         if igen.lower() == "j" or igen.lower() == "n":
